@@ -16,6 +16,68 @@ const Timer = (() => {
   let isRunning    = false;
   const originalTitle = document.title;
 
+  // ── Elegant alarm chime (Web Audio API — no external sound file needed) ──
+  let audioCtx        = null;
+  let alarmIntervalId = null;
+  let alarmRepeats    = 0;
+  const MAX_ALARM_REPEATS = 3;
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    return audioCtx;
+  }
+
+  function unlockAudio() {
+    // Must be called from within a user gesture (e.g. click) so the
+    // browser allows audio playback later when the timer finishes on its own.
+    const ctx = getAudioCtx();
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+
+  function playChimeNote(ctx, freq, startTime, duration, peakGain) {
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  function playAlarmChime() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+    // Soft ascending bell triad — gentle, not jarring
+    playChimeNote(ctx, 1046.50, now,        1.1, 0.16); // C6
+    playChimeNote(ctx, 1318.51, now + 0.16, 1.1, 0.13); // E6
+    playChimeNote(ctx, 1568.00, now + 0.32, 1.4, 0.11); // G6
+  }
+
+  function startAlarm() {
+    stopAlarm();
+    alarmRepeats = 0;
+    playAlarmChime();
+    alarmRepeats++;
+    alarmIntervalId = setInterval(() => {
+      if (alarmRepeats >= MAX_ALARM_REPEATS) { stopAlarm(); return; }
+      playAlarmChime();
+      alarmRepeats++;
+    }, 2800);
+  }
+
+  function stopAlarm() {
+    if (alarmIntervalId) { clearInterval(alarmIntervalId); alarmIntervalId = null; }
+  }
+
   function pad(n) { return String(n).padStart(2, '0'); }
   function fmt(s)  { return `${pad(Math.floor(s/60))}:${pad(s%60)}`; }
 
@@ -45,6 +107,11 @@ const Timer = (() => {
   }
 
   function start() {
+    unlockAudio();
+    if (elCard.classList.contains('is-finished')) {
+      elCard.classList.remove('is-finished');
+      stopAlarm();
+    }
     if (isRunning) {
       clearInterval(intervalId); intervalId = null; isRunning = false;
       setStartBtn(false);
@@ -70,6 +137,7 @@ const Timer = (() => {
 
   function reset() {
     clearInterval(intervalId); intervalId = null; isRunning = false;
+    stopAlarm();
     const mins = parseInt(inputDuration.value, 10) || 25;
     totalSeconds = mins * 60; remaining = totalSeconds;
     inputDuration.disabled = false;
@@ -86,10 +154,10 @@ const Timer = (() => {
     elCard.classList.add('is-finished');
     document.title = '✅ Session done! — Life Dashboard';
     setStartBtn(false);
-    if (Notification.permission === 'granted') {
+    startAlarm();
+    Toast.show("🔔 Time's up! Focus session complete — take a break.", 'success', 6000);
+    if ('Notification' in window && Notification.permission === 'granted') {
       new Notification('🍅 Focus Session Done!', { body: "Time for a break. You've earned it." });
-    } else {
-      Toast.show("🍅 Focus session complete! Take a break.", 'success');
     }
     setTimeout(() => { document.title = originalTitle; }, 5000);
   }
