@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__brand">
+      <i data-lucide="layout-dashboard" class="brand-icon" aria-hidden="true"></i>
+      Life Dashboard
+    </div>
+    <div class="header__controls">
+      <button class="btn-icon" id="btnDarkMode" title="Toggle Dark Mode" aria-label="Toggle dark mode">
+        <span class="icon-light"><i data-lucide="sun" aria-hidden="true"></i></span>
+        <span class="icon-dark"><i data-lucide="moon" aria-hidden="true"></i></span>
+      </button>
+      <button class="btn-icon" id="btnEditName" title="Edit name" aria-label="Edit name">
+        <i data-lucide="user-pen" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- GREETING & CLOCK -->
+    <section class="greeting-section" aria-label="Greeting and time">
+      <h1 class="greeting" id="greeting">Good Morning!</h1>
+      <p class="clock" id="clock" aria-live="polite"><time>00:00:00</time></p>
+      <p class="date" id="date">Monday, June 18 2026</p>
+    </section>
+
+    <!-- MODAL CUSTOM NAME -->
+    <div class="modal-overlay" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle" hidden>
+      <div class="modal">
+        <div class="modal__header">
+          <i data-lucide="user-round" class="modal__icon" aria-hidden="true"></i>
+          <h2 id="nameModalTitle">What's your name?</h2>
+        </div>
+        <input
+          type="text"
+          id="nameInput"
+          class="input"
+          placeholder="Enter your name..."
+          maxlength="30"
+          autocomplete="off"
+        />
+        <div class="modal__actions">
+          <button class="btn btn--secondary" id="btnNameCancel">
+            <i data-lucide="x" aria-hidden="true"></i> <span>Cancel</span>
+          </button>
+          <button class="btn btn--primary" id="btnNameSave">
+            <i data-lucide="check" aria-hidden="true"></i> <span>Save</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="dashboard-grid">
+
+      <!-- FOCUS TIMER -->
+      <section class="card timer-card" aria-label="Focus Timer">
+        <h2 class="card__title">
+          <i data-lucide="timer" aria-hidden="true"></i>
+          <span>Focus Timer</span>
+        </h2>
+
+        <div class="timer-ring-wrapper">
+          <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="timer-ring__track" cx="60" cy="60" r="54"/>
+            <circle class="timer-ring__progress" id="timerRingProgress" cx="60" cy="60" r="54"/>
+          </svg>
+          <div class="timer-display" id="timerDisplay" aria-live="polite" aria-label="Time remaining">25:00</div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn btn--primary timer-btn-start" id="btnTimerStart">
+            <i data-lucide="play" id="timerStartIcon" aria-hidden="true"></i>
+            <span id="timerStartLabel">Start</span>
+          </button>
+          <button class="btn btn--secondary" id="btnTimerReset">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <div class="timer-duration">
+          <i data-lucide="clock-4" class="timer-duration__icon" aria-hidden="true"></i>
+          <label for="timerDuration">Duration (min):</label>
+          <input
+            type="number"
+            id="timerDuration"
+            class="input input--small"
+            value="25"
+            min="1"
+            max="120"
+            aria-label="Timer duration in minutes"
+          />
+        </div>
+      </section>
+
+      <!-- TO-DO LIST -->
+      <section class="card todo-card" aria-label="To-Do List">
+        <h2 class="card__title">
+          <i data-lucide="check-square-2" aria-hidden="true"></i>
+          <span>To-Do List</span>
+        </h2>
+
+        <!-- Add Task -->
+        <div class="todo-input-row">
+          <div class="input-wrapper">
+            <i data-lucide="plus-circle" class="input-icon" aria-hidden="true"></i>
+            <input
+              type="text"
+              id="taskInput"
+              class="input input--with-icon"
+              placeholder="Add a new task..."
+              maxlength="100"
+              autocomplete="off"
+              aria-label="New task input"
+            />
+          </div>
+          <button class="btn btn--primary" id="btnAddTask">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <!-- Quick Add Templates -->
+        <div class="template-section" aria-label="Quick Add Templates">
+          <p class="template-label">
+            <i data-lucide="zap" aria-hidden="true"></i>
+            <span>Quick Add:</span>
+          </p>
+          <div class="template-category-tabs" role="tablist">
+            <button class="template-cat-btn active" role="tab" aria-selected="true" data-category="study">
+              <i data-lucide="book-open" aria-hidden="true"></i> <span>Study</span>
+            </button>
+            <button class="template-cat-btn" role="tab" aria-selected="false" data-category="workout">
+              <i data-lucide="dumbbell" aria-hidden="true"></i> <span>Workout</span>
+            </button>
+            <button class="template-cat-btn" role="tab" aria-selected="false" data-category="project">
+              <i data-lucide="code-2" aria-hidden="true"></i> <span>Project</span>
+            </button>
+            <button class="template-cat-btn" role="tab" aria-selected="false" data-category="networking">
+              <i data-lucide="handshake" aria-hidden="true"></i> <span>Networking</span>
+            </button>
+          </div>
+          <div class="template-chips" id="templateChips" aria-label="Select task template"></div>
+        </div>
+
+        <!-- Sort -->
+        <div class="todo-toolbar">
+          <div class="select-wrapper">
+            <i data-lucide="arrow-up-down" class="select-icon" aria-hidden="true"></i>
+            <select id="sortSelect" class="select select--with-icon" aria-label="Sort tasks">
+              <option value="default">Sort: Default</option>
+              <option value="az">A → Z</option>
+              <option value="za">Z → A</option>
+              <option value="active">Active First</option>
+              <option value="done">Completed First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Task List -->
+        <ul class="task-list" id="taskList" aria-label="Task list" aria-live="polite"></ul>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="taskEmptyState" hidden aria-live="polite">
+          <i data-lucide="clipboard-list" class="empty-state__icon" aria-hidden="true"></i>
+          <p>No tasks yet. Add your first task!</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- QUICK LINKS -->
+    <section class="card links-card" aria-label="Quick Links">
+      <div class="card__header">
+        <h2 class="card__title">
+          <i data-lucide="link-2" aria-hidden="true"></i>
+          <span>Quick Links</span>
+        </h2>
+        <button class="btn btn--secondary btn--sm" id="btnAddLink">
+          <i data-lucide="plus" aria-hidden="true"></i>
+          <span>Add Link</span>
+        </button>
+      </div>
+
+      <div class="links-grid" id="linksList" aria-label="Quick links list"></div>
+
+      <div class="empty-state" id="linksEmptyState" hidden>
+        <i data-lucide="link" class="empty-state__icon" aria-hidden="true"></i>
+        <p>No links yet. Add your favorite websites!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL ADD LINK -->
+  <div class="modal-overlay" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <i data-lucide="link-2" class="modal__icon" aria-hidden="true"></i>
+        <h2 id="linkModalTitle">Add Link</h2>
+      </div>
+      <div class="form-group">
+        <label for="linkNameInput">Name</label>
+        <div class="input-wrapper">
+          <i data-lucide="tag" class="input-icon" aria-hidden="true"></i>
+          <input type="text" id="linkNameInput" class="input input--with-icon" placeholder="e.g. GitHub" maxlength="30" autocomplete="off" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="linkUrlInput">URL</label>
+        <div class="input-wrapper">
+          <i data-lucide="globe" class="input-icon" aria-hidden="true"></i>
+          <input type="url" id="linkUrlInput" class="input input--with-icon" placeholder="https://..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--secondary" id="btnLinkCancel">
+          <i data-lucide="x" aria-hidden="true"></i> <span>Cancel</span>
+        </button>
+        <button class="btn btn--primary" id="btnLinkSave">
+          <i data-lucide="check" aria-hidden="true"></i> <span>Save</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT TASK -->
+  <div class="modal-overlay" id="editTaskModal" role="dialog" aria-modal="true" aria-labelledby="editTaskModalTitle" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <i data-lucide="pencil-line" class="modal__icon" aria-hidden="true"></i>
+        <h2 id="editTaskModalTitle">Edit Task</h2>
+      </div>
+      <div class="input-wrapper">
+        <i data-lucide="type" class="input-icon" aria-hidden="true"></i>
+        <input type="text" id="editTaskInput" class="input input--with-icon" placeholder="Task name..." maxlength="100" autocomplete="off" />
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--secondary" id="btnEditTaskCancel">
+          <i data-lucide="x" aria-hidden="true"></i> <span>Cancel</span>
+        </button>
+        <button class="btn btn--primary" id="btnEditTaskSave">
+          <i data-lucide="check" aria-hidden="true"></i> <span>Save</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
+
+  <script src="js/toast.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/greeting.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/todo.js"></script>
+  <script src="js/links.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
